@@ -1,4 +1,4 @@
-# Bibliotecă de Șabloane pentru Concursuri de Algoritmi by 灵茶山艾府 💭💡🎈
+# Bibliotecă de Șabloane pentru Concursuri de Algoritmi
 
 ## Algoritmi
 
