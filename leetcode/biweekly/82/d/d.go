@@ -1,0 +1,76 @@
+package main
+
+import "sort"
+
+// https://space.bilibili.com/206214/dynamic
+func validSubarraySize(nums []int, threshold int) int {
+	n := len(nums)
+	left := make([]int, n) // left[i] este poziția celui mai apropiat element din stânga mai mare decât nums[i] (când nu există este -1)
+	st := []int{}
+	for i, v := range nums {
+		for len(st) > 0 && nums[st[len(st)-1]] >= v {
+			st = st[:len(st)-1]
+		}
+		if len(st) > 0 {
+			left[i] = st[len(st)-1]
+		} else {
+			left[i] = -1
+		}
+		st = append(st, i)
+	}
+
+	right := make([]int, n) // right[i] este poziția celui mai apropiat element din dreapta mai mare decât nums[i] (când nu există este n)
+	st = []int{}
+	for i := n - 1; i >= 0; i-- {
+		for len(st) > 0 && nums[st[len(st)-1]] >= nums[i] {
+			st = st[:len(st)-1]
+		}
+		if len(st) > 0 {
+			right[i] = st[len(st)-1]
+		} else {
+			right[i] = n
+		}
+		st = append(st, i)
+	}
+
+	for i, num := range nums {
+		k := right[i] - left[i] - 1
+		if num > threshold/k {
+			return k
+		}
+	}
+	return -1
+}
+
+func validSubarraySize2(nums []int, threshold int) int {
+	n := len(nums)
+	type pair struct{ v, i int }
+	a := make([]pair, n)
+	for i, v := range nums {
+		a[i] = pair{v, i}
+	}
+	sort.Slice(a, func(i, j int) bool { return a[i].v > a[j].v })
+
+	fa := make([]int, n+1)
+	for i := range fa {
+		fa[i] = i
+	}
+	sz := make([]int, n+1)
+	var find func(int) int
+	find = func(x int) int {
+		if fa[x] != x {
+			fa[x] = find(fa[x])
+		}
+		return fa[x]
+	}
+	for _, p := range a {
+		i := p.i
+		j := find(i + 1)
+		fa[i] = j // unește i și i+1
+		sz[j] += sz[i] + 1
+		if p.v > threshold/sz[j] {
+			return sz[j]
+		}
+	}
+	return -1
+}
